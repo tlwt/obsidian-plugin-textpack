@@ -338,6 +338,9 @@ export default class TextPackPlugin extends Plugin {
   ): Promise<{ zipPath: string; indexPath: string }> {
     let zipPath: string;
     let indexPath: string;
+    // The vault root has the path "/": without this, an archive of a top-level folder would be
+    // created as "//Name.textpack" and then not be found again (no standard layout, wrong notice)
+    if (sourcePath === "/") sourcePath = "";
 
     if (this.settings.useArchiveFolder && this.settings.createIndexFile) {
       // Zip goes to archive folder, index stays at source location

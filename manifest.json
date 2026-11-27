@@ -1,7 +1,7 @@
 {
   "id": "textpack",
   "name": "TextPack",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "minAppVersion": "1.8.7",
   "description": "Pack notes and folders into searchable .textpack archives (TextBundle format) and read, search, edit and manage them in their own view. Convert to and from .textbundle folders.",
   "author": "Till Witt",

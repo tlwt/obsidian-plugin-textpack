@@ -11,6 +11,7 @@ import {
   Notice,
   Menu,
   Scope,
+  parseYaml,
   setIcon,
 } from "obsidian";
 import { EditorView } from "@codemirror/view";
@@ -2838,6 +2839,20 @@ export class TextPackView extends EditableFileView {
     const yamlContent = match[1];
     const contentWithoutFrontmatter = content.replace(frontmatterRegex, "");
 
+    // Obsidian's YAML parser understands lists ("tags:" with "- travel" below) and nested values
+    try {
+      const parsed: unknown = parseYaml(yamlContent);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const frontmatter: Record<string, string> = {};
+        for (const [key, value] of Object.entries(parsed as Record<string, unknown>)) {
+          frontmatter[key] = formatPropertyValue(value);
+        }
+        return { frontmatter, content: contentWithoutFrontmatter };
+      }
+    } catch {
+      // Invalid YAML: fall back to the simple line parser below
+    }
+
     // Simple YAML parser for key: value pairs
     const frontmatter: Record<string, string> = {};
     const lines = yamlContent.split("\n");
@@ -2906,6 +2921,16 @@ export class TextPackView extends EditableFileView {
  * Wraps the search words in the text nodes below `root` in <mark class="textpack-search-mark">
  * (also in PDF text layers). The file name header is left out.
  */
+/** A property value as text: lists comma-separated, objects as JSON, null as empty (hidden) */
+function formatPropertyValue(value: unknown): string {
+  if (value === null || value === undefined) return "";
+  if (Array.isArray(value)) return value.map(formatPropertyValue).filter((v) => v !== "").join(", ");
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (typeof value === "string") return value;
+  if (typeof value === "number" || typeof value === "boolean") return String(value);
+  return JSON.stringify(value) ?? "";
+}
+
 function highlightTextNodes(root: HTMLElement, terms: string[]): void {
   const doc = root.ownerDocument;
   const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
