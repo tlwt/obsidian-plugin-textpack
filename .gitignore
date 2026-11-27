@@ -1,0 +1,23 @@
+# Build output
+main.js
+
+# npm
+node_modules/
+
+# IDE
+.idea/
+*.sublime*
+.vscode/
+
+# Mac
+.DS_Store
+
+# Development
+data.json
+
+# Test
+coverage/
+
+# Local notes
+CLAUDE.local.md
+.claude/
