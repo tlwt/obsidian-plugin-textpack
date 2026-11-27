@@ -74,7 +74,7 @@ export default class TextPackPlugin extends Plugin {
     });
 
     this.addCommand({
-      id: "restore-textpack",
+      id: "restore-archive",
       name: t("plugin.command.restore"),
       checkCallback: (checking) => {
         const file = this.app.workspace.getActiveFile();

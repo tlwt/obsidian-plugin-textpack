@@ -49,6 +49,7 @@ src/
 └── types.ts          # TypeScript Interfaces
 
 screenshots/           # Bilder für die README (Demo-Tresor)
+shims/                 # Ersatz für JSZips Polyfills setimmediate/lie (siehe Plugin-Prüfung)
 
 tests/
 ├── archive.test.ts   # Tests für das Archivformat (Fixture)
@@ -229,7 +230,7 @@ Optionale Markdown-Datei neben dem Archiv: Frontmatter (`archive`, `archive_path
 ## Implementierungsnotizen
 
 - **Texte**: Keine Oberflächentexte direkt im Code, immer `t("bereich.schlüssel", { platzhalter })` mit Eintrag in `en` **und** `de` der passenden Datei unter `src/i18n/`. Die Überschrift der Liste am Ende von `text.md` ist `t("plugin.fileListHeading")` („Further files“/„Weitere Dateien“); `stripGeneratedFileList`/`listedFiles` erkennen beide Sprachen.
-- **Plugin-Richtlinien**: keine `<style>`-Elemente, kein `innerHTML`, kein `console.log`, Größen über CSS-Variablen (`setCssProps`), Einstellungen ohne Top-Level-Überschrift (`setHeading()`), Sentence case. Vor einem Release `npx eslint src` laufen lassen.
+- **Plugin-Richtlinien**: siehe Abschnitt „Plugin-Prüfung“ unten.
 
 - **`EditableFileView`** (öffentliche Obsidian-Klasse) statt `ItemView`/`FileView`: bringt Titel-Umbenennen (`super.onOpen()` muss aufgerufen werden) und die Datei-Einträge im Tab-Menü (`onPaneMenu` → `file-menu`). Das reine `FileView` ergänzt diese Einträge **nicht**. Archivname in der eigenen Kopfzeile startet das Umbenennen über `setEphemeralState({ rename: "start" })`.
 - **Archiv laden**: über `onLoadFile`/`onUnloadFile` (beim Entladen wird der Editor gespeichert bzw. notfalls geschlossen). `setFile(file, innerPath, query)` in `main.ts` zeigt zusätzlich eine Datei/Suche.
@@ -245,7 +246,40 @@ Optionale Markdown-Datei neben dem Archiv: Frontmatter (`archive`, `archive_path
 - **Dateiexplorer-Farben**: Klassen an den Einträgen des Dateiexplorers; ein MutationObserver je Explorer-Tab setzt sie neu, wenn Obsidian die (virtualisierte) Liste neu zeichnet.
 - **Papierkorb**: immer `app.fileManager.trashFile()` (folgt Obsidians Einstellung), nicht `vault.trash`.
 - **Typen**: kein `any`; PDF.js über eigene kleine Interfaces in `pdf.ts`, Node/Electron über `DesktopModules` in `viewer.ts`.
+- **JSZip aus dem Quellcode** (`esbuild.config.mjs`, Plugin `jszip-from-source`): statt `dist/jszip.min.js` wird `lib/index.js` gebündelt, die Polyfills `setimmediate` und `lie` werden durch `shims/` ersetzt. Grund: deren Fallbacks für alte Browser erzeugen `<script>`-Elemente und nutzen `new Function` – die automatische Plugin-Prüfung meldet das als Fehler. `main.js` darf weder `createElement("script")` noch `new Function`/`eval(` enthalten (nach dem Build per `grep` prüfen).
 - **CodeMirror**: `@codemirror/*`, `@lezer/common`, `@lezer/highlight` liefert Obsidian zur Laufzeit (esbuild-Externals, nur als devDependencies für Typen); `@lezer/markdown` wird mitgebündelt.
+
+## Plugin-Prüfung (community.obsidian.md) – bei jeder Änderung beachten
+
+Die automatische Prüfung im Community-Verzeichnis scannt jeden Release (Code, Build, CSS, README, Release selbst). Fehler blockieren die Aufnahme, Warnungen und Empfehlungen drücken die Bewertung. Stand der Regeln: Prüfbericht zu 1.7.2 (27.11.2026). Kurz-Check vor jedem Release:
+
+```bash
+npm run build && npm test && npx eslint src
+grep -c -E 'createElement\(.script.\)|new Function|[^a-zA-Z_.]eval\(' main.js   # muss 0 sein
+grep -c '/Users/' main.js                                                       # muss 0 sein (reproduzierbarer Build)
+grep -n 'important' styles.css                                                  # muss leer sein
+```
+
+**Code (eigener und gebündelter)**
+- Kein `eval`, kein `new Function`, keine `<script>`-Elemente – auch nicht aus Abhängigkeiten. Gilt als „Dynamic Code Execution“ bzw. Fehler „Code obfuscation“. Neue Bibliotheken nach dem Build mit dem `grep` oben prüfen; notfalls aus dem Quellcode bündeln und Polyfills ersetzen wie bei JSZip (`shims/`, Plugin `jszip-from-source` in `esbuild.config.mjs`).
+- DOM nur über Obsidians Helfer: `createEl`, `createDiv`, `createSpan`, `createFragment` – nicht `document.createElement`/`createDocumentFragment` (Regel `obsidianmd/prefer-create-el`). Kein `innerHTML`, keine `<style>`-Elemente, keine Inline-Styles (Größen über CSS-Variablen per `setCssProps`), kein `console.log`.
+- Keine veralteten APIs (`@deprecated` in `obsidian.d.ts`). `setWarning()` ist ersetzt durch die Klasse `mod-warning`, solange `minAppVersion` < 1.13 ist (ab 1.13 `setDestructive()`). Offen: `PluginSettingTab.display()` ist seit 1.13 veraltet, Ersatz `getSettingDefinitions()` (deklarative Einstellungen, auch für die Einstellungs-Suche) – braucht `minAppVersion` ≥ 1.13.0.
+- Befehls-IDs ohne Plugin-ID („textpack“) – Obsidian setzt das Präfix selbst (`restore-archive`, nicht `restore-textpack`). Keine Standard-Tastenkürzel.
+- Keine Pakete, für die es native Alternativen gibt (Liste „module-replacements“), z. B. `builtin-modules` → `builtinModules` aus `node:module`.
+- Kein Netzwerkzugriff, keine Telemetrie, keine Werbung, kein Selbst-Update. Wird so etwas je nötig: in der README offenlegen (welcher Dienst, warum).
+
+**Offenlegen in der README** (Abschnitt „Compatibility and privacy“): alles, was die Prüfung unter „Behavior“ meldet, mit Begründung. Derzeit: Dateien außerhalb des Tresors (Export nach Downloads, temporäre Kopie für „Mit Standard-App öffnen“), Tresor-Aufzählung (`vault.getFiles` für die Suche über alle Archive), Zwischenablage (nur schreiben bzw. vom Nutzer eingefügt). Neue Funktionen dieser Art dort ergänzen.
+
+**CSS (`styles.css`)**
+- Kein `!important` – stattdessen Spezifität erhöhen (z. B. Klasse doppelt: `body.textpack-resizing.textpack-resizing`) oder CSS-Variablen.
+- Kurzschreibweisen statt Einzel-Eigenschaften mit eingeschränkter Unterstützung (`text-decoration: underline` statt `text-decoration-line`/`-style`).
+- `display: contents` steht nur in der PDF-Textebene (`.textLayer .markedContent`), so macht es PDF.js selbst; bleibt als bekannte Warnung.
+
+**Releases**
+- Tag = Version aus `manifest.json`, ohne „v“; sonst „No release matches your manifest version“. Der Release muss veröffentlicht sein (kein Entwurf).
+- Tag annotiert anlegen, die Nachricht sind die Release-Notizen (`git tag -a 1.7.3 -m "…"`). Der Workflow übernimmt sie als Beschreibung (`--notes-from-tag`) und erzeugt Artifact-Attestations für `main.js`, `manifest.json`, `styles.css`.
+- Die Prüfung baut `main.js` aus dem Repo nach und vergleicht byteweise. Also nur aus dem committeten Stand bauen, `main.js` nie von Hand ändern, keine absoluten Pfade, Zeitstempel oder Umgebungswerte ins Bundle.
+- Ablauf und offene Schritte: `RELEASE-CHECKLIST.md`.
 
 ## Tests
 

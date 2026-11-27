@@ -52,7 +52,7 @@
 }
 
 .textpack-wrapper.sidebar-collapsed .textpack-sidebar {
-  width: 0 !important;
+  width: 0;
   min-width: 0;
   padding: 0;
   opacity: 0;
@@ -76,13 +76,11 @@
   display: none;
 }
 
-body.textpack-resizing {
-  cursor: col-resize !important;
+/* While dragging the divider: the class twice outranks Obsidian's own cursor rules */
+body.textpack-resizing.textpack-resizing,
+body.textpack-resizing.textpack-resizing * {
+  cursor: col-resize;
   user-select: none;
-}
-
-body.textpack-resizing * {
-  cursor: col-resize !important;
 }
 
 .textpack-renamable {
@@ -597,8 +595,7 @@ mark.textpack-search-mark.is-current {
 .textpack-markdown .textpack-internal-link {
   cursor: pointer;
   color: var(--link-color);
-  text-decoration-line: underline;
-  text-decoration-style: solid;
+  text-decoration: underline;
 }
 
 .textpack-markdown .textpack-internal-link:hover {

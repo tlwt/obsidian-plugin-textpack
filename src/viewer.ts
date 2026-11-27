@@ -2947,7 +2947,7 @@ function highlightTextNodes(root: HTMLElement, terms: string[]): void {
     const text = node.nodeValue ?? "";
     const ranges = matchRanges(foldForSearch(text), terms);
     if (ranges.length === 0) continue;
-    const fragment = doc.createDocumentFragment();
+    const fragment = createFragment();
     let pos = 0;
     for (const [start, end] of ranges) {
       if (start > pos) fragment.append(text.slice(pos, start));

@@ -34,6 +34,15 @@ Quellen: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+
 - [x] README: Hinweis auf Dateien außerhalb des Tresors (Export, Standard-App), keine Telemetrie/Werbung, Fremdcode (Developer policies)
 - [x] Tag `1.7.2` gepusht → Workflow hat den Release-Entwurf mit `main.js`, `manifest.json`, `styles.css` angelegt
 
+- [x] Release 1.7.2 veröffentlicht; Hinweise der automatischen Prüfung in 1.7.3 bearbeitet (kein `<script>`/`new Function` mehr im Build, CSS ohne `!important`, README zu Tresor-Zugriff und Zwischenablage, Attestations und Release-Notizen im Workflow)
+
+## Releases
+
+- Version in `manifest.json`, `package.json`, `versions.json` hochzählen, committen
+- Annotierten Tag mit den Release-Notizen als Nachricht anlegen: `git tag -a 1.7.3 -m "…"` (ohne „v“), Tag pushen
+- Workflow baut, testet, erzeugt Attestations und einen Release-Entwurf mit der Tag-Nachricht als Beschreibung → prüfen und veröffentlichen
+- `display: contents` in `styles.css` (PDF-Textebene) bleibt: so macht es auch PDF.js selbst; die Prüfung meldet es nur als Warnung
+
 ## Noch zu tun (Till)
 
 1. Release-Entwurf 1.7.2 auf GitHub prüfen und veröffentlichen („Publish release“)

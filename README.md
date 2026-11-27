@@ -76,6 +76,8 @@ All commands are also available in the command palette:
 
 - Desktop and mobile (iOS, Android). Uses Obsidian's built-in PDF.js — no downloads, no network access.
 - No telemetry, no ads, no account or payment.
+- **Vault access:** TextPack reads and writes vault files only through Obsidian's API. *Search in TextPack archives* lists the vault's files to find all `.textpack` archives; archiving reads the notes and attachments you selected.
+- **Clipboard:** only written when you choose *Copy text* or copy a selection; pasting into the archive editor uses the content you paste.
 - **Files outside the vault** (desktop only, only when you choose these menu items): *Export (Downloads)* writes a copy of the file to your `Downloads` folder; *Open with default app* writes a temporary copy to the system's temp folder (`<tmp>/textpack/`) so the operating system can open it. Both use Node/Electron APIs and are hidden on mobile. Nothing else is read or written outside the vault.
 - Not supported inside archives: Dataview queries, Meta Bind fields and other plugins that read Obsidian's index of real files.
 - The interface is available in English and German (follows Obsidian's language).

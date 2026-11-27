@@ -155,7 +155,8 @@ export class TextPackSettingTab extends PluginSettingTab {
       .addButton((button) =>
         button
           .setButtonText(t("settings.bulkDelete.button"))
-          .setWarning()
+          // Red like Obsidian's warning buttons (setWarning is deprecated, setDestructive needs 1.13)
+          .then((b) => b.buttonEl.addClass("mod-warning"))
           .onClick(async () => {
             await this.plugin.showDeleteAllIndexesConfirmation();
           })
@@ -167,7 +168,8 @@ export class TextPackSettingTab extends PluginSettingTab {
       .addButton((button) =>
         button
           .setButtonText(t("settings.bulkRegenerate.button"))
-          .setWarning()
+          // Red like Obsidian's warning buttons (setWarning is deprecated, setDestructive needs 1.13)
+          .then((b) => b.buttonEl.addClass("mod-warning"))
           .onClick(async () => {
             await this.plugin.showRegenerateAllIndexesConfirmation();
           })

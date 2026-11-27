@@ -260,7 +260,10 @@ export class ArchiveSearchModal extends Modal {
     this.resultsContainer.createDiv({
       cls: "textpack-search-summary",
       text:
-        t("modal.search.summary", { files: this.results.length, archives }) +
+        t("modal.search.summary", {
+          files: this.results.length === 1 ? t("modal.search.filesOne") : t("modal.search.filesMany", { count: this.results.length }),
+          archives: archives === 1 ? t("modal.search.archivesOne") : t("modal.search.archivesMany", { count: archives }),
+        }) +
         (searching ? ` – ${t("modal.search.searching")}` : ""),
     });
 

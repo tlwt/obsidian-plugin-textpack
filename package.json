@@ -1,6 +1,6 @@
 {
   "name": "textpack",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "Pack notes and folders into searchable .textpack archives (TextBundle format) and read, search, edit and manage them in their own view. Convert to and from .textbundle folders.",
   "main": "main.js",
   "scripts": {
@@ -29,7 +29,6 @@
     "@lezer/markdown": "^1.8.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^20.11.0",
-    "builtin-modules": "^3.3.0",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-plugin-obsidianmd": "^0.6.0",
