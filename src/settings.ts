@@ -1,7 +1,15 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, PluginSettingTab, Setting, requireApiVersion, type SettingDefinition, type SettingDefinitionItem } from "obsidian";
 import { t } from "./i18n";
 import type TextPackPlugin from "./main";
+import type { TextPackSettings } from "./types";
 
+type SettingKey = keyof TextPackSettings;
+
+/**
+ * Settings tab in two forms:
+ * - Obsidian 1.13 and later: declarative (`getSettingDefinitions`), also found by Obsidian's settings search
+ * - older versions: imperative fallback (`display`), same settings and texts
+ */
 export class TextPackSettingTab extends PluginSettingTab {
   plugin: TextPackPlugin;
 
@@ -10,9 +18,136 @@ export class TextPackSettingTab extends PluginSettingTab {
     this.plugin = plugin;
   }
 
+  // --- Obsidian 1.13+ ---------------------------------------------------------------------
+
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    const settings = this.plugin.settings;
+    return [
+      {
+        type: "group",
+        items: [
+          {
+            name: t("settings.archiveFormat.name"),
+            desc: t("settings.archiveFormat.desc"),
+            control: {
+              type: "dropdown",
+              key: "archiveFormat",
+              options: {
+                textpack: t("settings.archiveFormat.textpack"),
+                textbundle: t("settings.archiveFormat.textbundle"),
+              },
+            },
+          },
+          this.toggle("standardizeNewArchives", "settings.standardize.name", "settings.standardize.desc"),
+          this.toggle("deleteOriginalAfterArchive", "settings.deleteOriginal.name", "settings.deleteOriginal.desc"),
+          this.toggle("deleteArchiveAfterRestore", "settings.deleteArchive.name", "settings.deleteArchive.desc"),
+          this.toggle("includeAttachments", "settings.includeAttachments.name", "settings.includeAttachments.desc"),
+          {
+            name: t("settings.maxIndexLength.name"),
+            desc: t("settings.maxIndexLength.desc"),
+            control: {
+              type: "number",
+              key: "maxIndexContentLength",
+              defaultValue: 50000,
+              validate: (value: number) => (Number.isInteger(value) && value > 0 ? undefined : t("settings.maxIndexLength.invalid")),
+            },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: t("settings.heading.index"),
+        items: [
+          this.toggle("createIndexFile", "settings.createIndex.name", "settings.createIndex.desc"),
+          {
+            ...this.toggle("useArchiveFolder", "settings.useArchiveFolder.name", "settings.useArchiveFolder.desc"),
+            visible: () => settings.createIndexFile,
+          },
+          {
+            name: t("settings.archiveFolderPath.name"),
+            desc: t("settings.archiveFolderPath.desc"),
+            visible: () => settings.createIndexFile && settings.useArchiveFolder,
+            control: { type: "text", key: "archiveFolderPath", placeholder: "_Archive" },
+          },
+        ],
+      },
+      {
+        type: "group",
+        heading: t("settings.heading.indexManagement"),
+        items: [
+          this.bulkAction("settings.bulkCreate", false, () => this.plugin.showCreateAllIndexesConfirmation()),
+          this.bulkAction("settings.bulkDelete", true, () => this.plugin.showDeleteAllIndexesConfirmation()),
+          this.bulkAction("settings.bulkRegenerate", true, () => this.plugin.showRegenerateAllIndexesConfirmation()),
+        ],
+      },
+    ];
+  }
+
+  getControlValue(key: string): unknown {
+    return this.plugin.settings[key as SettingKey];
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    const settings = this.plugin.settings;
+    switch (key as SettingKey) {
+      case "archiveFormat":
+        settings.archiveFormat = value === "textbundle" ? "textbundle" : "textpack";
+        break;
+      case "maxIndexContentLength":
+        if (typeof value !== "number" || !Number.isInteger(value) || value <= 0) return;
+        settings.maxIndexContentLength = value;
+        break;
+      case "archiveFolderPath":
+        settings.archiveFolderPath = (typeof value === "string" ? value.trim() : "") || "_Archive";
+        break;
+      case "standardizeNewArchives":
+      case "deleteOriginalAfterArchive":
+      case "deleteArchiveAfterRestore":
+      case "includeAttachments":
+      case "createIndexFile":
+      case "useArchiveFolder":
+        settings[key as "createIndexFile"] = value === true;
+        break;
+      default:
+        return;
+    }
+    await this.plugin.saveSettings();
+    // The archive folder settings depend on the two index toggles
+    this.refreshDomState();
+  }
+
+  private toggle(key: SettingKey, name: Parameters<typeof t>[0], desc: Parameters<typeof t>[0]) {
+    return { name: t(name), desc: t(desc), control: { type: "toggle" as const, key } };
+  }
+
+  /** A row with a button (the bulk operations on index files); destructive ones in red. */
+  private bulkAction(
+    prefix: "settings.bulkCreate" | "settings.bulkDelete" | "settings.bulkRegenerate",
+    destructive: boolean,
+    run: () => Promise<void>
+  ): SettingDefinition {
+    return {
+      name: t(`${prefix}.name`),
+      desc: t(`${prefix}.desc`),
+      render: (setting: Setting) => {
+        setting.addButton((button) => {
+          button.setButtonText(t(`${prefix}.button`)).onClick(() => void run());
+          if (!destructive) return;
+          // Declarative settings only run on 1.13+, the guard is for the linter and safety
+          if (requireApiVersion("1.13.0")) button.setDestructive();
+          else button.buttonEl.addClass("mod-warning");
+        });
+      },
+    };
+  }
+
+  // --- Fallback for Obsidian before 1.13 ---------------------------------------------------
+
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
+    const settings = this.plugin.settings;
+    const save = () => this.plugin.saveSettings();
 
     new Setting(containerEl)
       .setName(t("settings.archiveFormat.name"))
@@ -21,58 +156,30 @@ export class TextPackSettingTab extends PluginSettingTab {
         dropdown
           .addOption("textpack", t("settings.archiveFormat.textpack"))
           .addOption("textbundle", t("settings.archiveFormat.textbundle"))
-          .setValue(this.plugin.settings.archiveFormat)
+          .setValue(settings.archiveFormat)
           .onChange(async (value) => {
-            this.plugin.settings.archiveFormat = value === "textbundle" ? "textbundle" : "textpack";
-            await this.plugin.saveSettings();
+            settings.archiveFormat = value === "textbundle" ? "textbundle" : "textpack";
+            await save();
           })
       );
 
-    new Setting(containerEl)
-      .setName(t("settings.standardize.name"))
-      .setDesc(t("settings.standardize.desc"))
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.standardizeNewArchives).onChange(async (value) => {
-          this.plugin.settings.standardizeNewArchives = value;
-          await this.plugin.saveSettings();
-        })
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.deleteOriginal.name"))
-      .setDesc(t("settings.deleteOriginal.desc"))
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.deleteOriginalAfterArchive)
-          .onChange(async (value) => {
-            this.plugin.settings.deleteOriginalAfterArchive = value;
-            await this.plugin.saveSettings();
+    const legacyToggle = (key: "standardizeNewArchives" | "deleteOriginalAfterArchive" | "deleteArchiveAfterRestore" | "includeAttachments" | "createIndexFile" | "useArchiveFolder",
+      name: Parameters<typeof t>[0], desc: Parameters<typeof t>[0], after?: () => void) =>
+      new Setting(containerEl)
+        .setName(t(name))
+        .setDesc(t(desc))
+        .addToggle((toggle) =>
+          toggle.setValue(settings[key]).onChange(async (value) => {
+            settings[key] = value;
+            await save();
+            after?.();
           })
-      );
+        );
 
-    new Setting(containerEl)
-      .setName(t("settings.deleteArchive.name"))
-      .setDesc(t("settings.deleteArchive.desc"))
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.deleteArchiveAfterRestore)
-          .onChange(async (value) => {
-            this.plugin.settings.deleteArchiveAfterRestore = value;
-            await this.plugin.saveSettings();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.includeAttachments.name"))
-      .setDesc(t("settings.includeAttachments.desc"))
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.includeAttachments)
-          .onChange(async (value) => {
-            this.plugin.settings.includeAttachments = value;
-            await this.plugin.saveSettings();
-          })
-      );
+    legacyToggle("standardizeNewArchives", "settings.standardize.name", "settings.standardize.desc");
+    legacyToggle("deleteOriginalAfterArchive", "settings.deleteOriginal.name", "settings.deleteOriginal.desc");
+    legacyToggle("deleteArchiveAfterRestore", "settings.deleteArchive.name", "settings.deleteArchive.desc");
+    legacyToggle("includeAttachments", "settings.includeAttachments.name", "settings.includeAttachments.desc");
 
     new Setting(containerEl)
       .setName(t("settings.maxIndexLength.name"))
@@ -80,99 +187,56 @@ export class TextPackSettingTab extends PluginSettingTab {
       .addText((text) =>
         text
           .setPlaceholder("50000")
-          .setValue(String(this.plugin.settings.maxIndexContentLength))
+          .setValue(String(settings.maxIndexContentLength))
           .onChange(async (value) => {
             const num = parseInt(value, 10);
             if (!isNaN(num) && num > 0) {
-              this.plugin.settings.maxIndexContentLength = num;
-              await this.plugin.saveSettings();
+              settings.maxIndexContentLength = num;
+              await save();
             }
           })
       );
 
     new Setting(containerEl).setName(t("settings.heading.index")).setHeading();
 
-    new Setting(containerEl)
-      .setName(t("settings.createIndex.name"))
-      .setDesc(t("settings.createIndex.desc"))
-      .addToggle((toggle) =>
-        toggle
-          .setValue(this.plugin.settings.createIndexFile)
+    // The archive folder settings are shown only when they apply (no re-render needed)
+    let useFolderSetting: Setting | null = null;
+    let folderPathSetting: Setting | null = null;
+    const updateVisibility = () => {
+      useFolderSetting?.settingEl.toggle(settings.createIndexFile);
+      folderPathSetting?.settingEl.toggle(settings.createIndexFile && settings.useArchiveFolder);
+    };
+
+    legacyToggle("createIndexFile", "settings.createIndex.name", "settings.createIndex.desc", updateVisibility);
+    useFolderSetting = legacyToggle("useArchiveFolder", "settings.useArchiveFolder.name", "settings.useArchiveFolder.desc", updateVisibility);
+    folderPathSetting = new Setting(containerEl)
+      .setName(t("settings.archiveFolderPath.name"))
+      .setDesc(t("settings.archiveFolderPath.desc"))
+      .addText((text) =>
+        text
+          .setPlaceholder("_Archive")
+          .setValue(settings.archiveFolderPath)
           .onChange(async (value) => {
-            this.plugin.settings.createIndexFile = value;
-            await this.plugin.saveSettings();
-            this.display(); // Refresh to show/hide dependent settings
+            settings.archiveFolderPath = value.trim() || "_Archive";
+            await save();
           })
       );
+    updateVisibility();
 
-    if (this.plugin.settings.createIndexFile) {
-      new Setting(containerEl)
-        .setName(t("settings.useArchiveFolder.name"))
-        .setDesc(t("settings.useArchiveFolder.desc"))
-        .addToggle((toggle) =>
-          toggle
-            .setValue(this.plugin.settings.useArchiveFolder)
-            .onChange(async (value) => {
-              this.plugin.settings.useArchiveFolder = value;
-              await this.plugin.saveSettings();
-              this.display(); // Refresh to show/hide path setting
-            })
-        );
-
-      if (this.plugin.settings.useArchiveFolder) {
-        new Setting(containerEl)
-          .setName(t("settings.archiveFolderPath.name"))
-          .setDesc(t("settings.archiveFolderPath.desc"))
-          .addText((text) =>
-            text
-              .setPlaceholder("_Archive")
-              .setValue(this.plugin.settings.archiveFolderPath)
-              .onChange(async (value) => {
-                this.plugin.settings.archiveFolderPath = value.trim() || "_Archive";
-                await this.plugin.saveSettings();
-              })
-          );
-      }
-    }
-
-    // Bulk operations section
     new Setting(containerEl).setName(t("settings.heading.indexManagement")).setHeading();
 
-    new Setting(containerEl)
-      .setName(t("settings.bulkCreate.name"))
-      .setDesc(t("settings.bulkCreate.desc"))
-      .addButton((button) =>
-        button
-          .setButtonText(t("settings.bulkCreate.button"))
-          .onClick(async () => {
-            await this.plugin.showCreateAllIndexesConfirmation();
-          })
-      );
-
-    new Setting(containerEl)
-      .setName(t("settings.bulkDelete.name"))
-      .setDesc(t("settings.bulkDelete.desc"))
-      .addButton((button) =>
-        button
-          .setButtonText(t("settings.bulkDelete.button"))
+    const legacyButton = (prefix: "settings.bulkCreate" | "settings.bulkDelete" | "settings.bulkRegenerate", warning: boolean, run: () => Promise<void>) =>
+      new Setting(containerEl)
+        .setName(t(`${prefix}.name`))
+        .setDesc(t(`${prefix}.desc`))
+        .addButton((button) => {
+          button.setButtonText(t(`${prefix}.button`)).onClick(() => void run());
           // Red like Obsidian's warning buttons (setWarning is deprecated, setDestructive needs 1.13)
-          .then((b) => b.buttonEl.addClass("mod-warning"))
-          .onClick(async () => {
-            await this.plugin.showDeleteAllIndexesConfirmation();
-          })
-      );
+          if (warning) button.buttonEl.addClass("mod-warning");
+        });
 
-    new Setting(containerEl)
-      .setName(t("settings.bulkRegenerate.name"))
-      .setDesc(t("settings.bulkRegenerate.desc"))
-      .addButton((button) =>
-        button
-          .setButtonText(t("settings.bulkRegenerate.button"))
-          // Red like Obsidian's warning buttons (setWarning is deprecated, setDestructive needs 1.13)
-          .then((b) => b.buttonEl.addClass("mod-warning"))
-          .onClick(async () => {
-            await this.plugin.showRegenerateAllIndexesConfirmation();
-          })
-      );
+    legacyButton("settings.bulkCreate", false, () => this.plugin.showCreateAllIndexesConfirmation());
+    legacyButton("settings.bulkDelete", true, () => this.plugin.showDeleteAllIndexesConfirmation());
+    legacyButton("settings.bulkRegenerate", true, () => this.plugin.showRegenerateAllIndexesConfirmation());
   }
 }
