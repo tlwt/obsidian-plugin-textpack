@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS: TextPackSettings = {
   deleteArchiveAfterRestore: false,
   includeAttachments: true,
   maxIndexContentLength: 50000,
-  createIndexFile: true,
+  createIndexFile: false,
   useArchiveFolder: false,
   archiveFolderPath: "_Archive",
 };

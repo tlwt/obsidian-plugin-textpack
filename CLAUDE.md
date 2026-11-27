@@ -194,7 +194,7 @@ Umbenennen, Datei verschieben, Lesezeichen, Pfad kopieren, Mit Standard-Anwendun
 |---------|--------------|
 | `archiveFormat` | `textpack` (Zip) oder `textbundle` (Ordner) beim Archivieren |
 | `standardizeNewArchives` | Neue Ordner-Archive gleich ins TextBundle-Standardformat bringen (Standard: an) |
-| `createIndexFile` | Index-Datei erstellen (ja/nein) |
+| `createIndexFile` | Index-Datei erstellen (Standard: aus) |
 | `useArchiveFolder` | TextPacks in separaten Ordner verschieben |
 | `archiveFolderPath` | Pfad zum Archivordner (z.B. `_Archive`) |
 | `deleteOriginalAfterArchive` | Original nach Archivierung löschen (Papierkorb) |

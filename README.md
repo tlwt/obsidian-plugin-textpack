@@ -49,7 +49,7 @@ Old trips, finished projects or meeting notes clutter the vault, the graph and e
 ![Right-click menu of an archive: restore or convert to .textbundle](screenshots/archive-context-menu.png)
 
 ### Search plugins (optional)
-Obsidian and Omnisearch can't look into zip files. With **Create index file** enabled, TextPack writes a `<name>.textpack.index.md` next to each archive with the archived text in code blocks (found by search, ignored by links, tags, tasks and Dataview) and links that open each file directly in the archive view.
+Obsidian and Omnisearch can't look into zip files. With **Create index file** enabled (off by default), TextPack writes a `<name>.textpack.index.md` next to each archive with the archived text in code blocks (found by search, ignored by links, tags, tasks and Dataview) and links that open each file directly in the archive view.
 
 ## Usage
 
@@ -72,7 +72,7 @@ All commands are also available in the command palette:
 | Delete archive after restoring | Move the archive to the trash after restoring |
 | Include attachments | Pack embedded images and files |
 | Maximum index content length | Characters per file in the index file (default 50,000) |
-| Create index file | Write `.textpack.index.md` files for search plugins |
+| Create index file | Write `.textpack.index.md` files for search plugins (off by default) |
 | Use archive folder, Archive folder path | Optionally store archives in a separate folder |
 
 Under **Index management** you can create, delete or regenerate the index files of all archives at once.
