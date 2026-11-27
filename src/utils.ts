@@ -32,6 +32,49 @@ export function isExecutableFile(path: string): boolean {
   return dot > 0 && EXECUTABLE_EXTENSIONS.has(name.substring(dot + 1).toLowerCase());
 }
 
+/** Largest file that is shown as text: laying out much more than this freezes the app. */
+export const TEXT_PREVIEW_MAX_BYTES = 1024 * 1024;
+
+/** Extensions that are always shown as text (up to TEXT_PREVIEW_MAX_BYTES). */
+const TEXT_PREVIEW_EXTENSIONS = new Set([
+  "md", "markdown", "txt", "text", "log", "csv", "tsv", "json", "jsonl", "geojson", "canvas", "xml", "html", "htm",
+  "xhtml", "css", "scss", "less", "js", "mjs", "cjs", "jsx", "ts", "tsx", "yaml", "yml", "toml", "ini", "cfg", "conf",
+  "properties", "sh", "bash", "zsh", "bat", "cmd", "ps1", "py", "rb", "pl", "php", "java", "kt", "swift", "c", "h",
+  "cpp", "hpp", "cs", "go", "rs", "sql", "tex", "bib", "ics", "vcf", "eml", "srt", "vtt", "gpx", "kml",
+]);
+
+export function hasTextExtension(path: string): boolean {
+  const name = path.split("/").pop() || path;
+  const dot = name.lastIndexOf(".");
+  return dot >= 0 && TEXT_PREVIEW_EXTENSIONS.has(name.substring(dot + 1).toLowerCase());
+}
+
+/** Does the start of a file look like text? No NUL bytes and hardly any other control characters. */
+export function looksLikeText(data: Uint8Array): boolean {
+  const sample = data.subarray(0, 8192);
+  let control = 0;
+  for (const byte of sample) {
+    if (byte === 0) return false;
+    // tab, line feed, form feed, carriage return and escape are common in text files
+    if (byte < 32 && byte !== 9 && byte !== 10 && byte !== 12 && byte !== 13 && byte !== 27) control++;
+  }
+  return control <= sample.length / 100;
+}
+
+/** Known text extension, or content that looks like text. The size limit is checked by the caller. */
+export function isShowableAsText(path: string, data: Uint8Array): boolean {
+  return hasTextExtension(path) || looksLikeText(data);
+}
+
+/**
+ * Unpacked size of a zip entry without unpacking it. JSZip has no public API for this; null if
+ * unknown (e.g. a file that was just added to the archive).
+ */
+export function declaredSize(entry: unknown): number | null {
+  const size = (entry as { _data?: { uncompressedSize?: unknown } } | null)?._data?.uncompressedSize;
+  return typeof size === "number" ? size : null;
+}
+
 /** Files inside an archive that are metadata only and never shown, searched or restored. */
 export function isMetadataFile(path: string): boolean {
   return path === INFO_FILE || path === SEARCH_INDEX_FILE;

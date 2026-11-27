@@ -44,6 +44,10 @@ import {
   rewriteMarkdownLinks,
   rewriteWikiLinks,
   wikiLinksToMarkdown,
+  declaredSize,
+  hasTextExtension,
+  isShowableAsText,
+  looksLikeText,
 } from '../src/utils';
 
 describe('isMetadataFile', () => {
@@ -660,6 +664,43 @@ describe('Crafted archive paths (zip slip)', () => {
   it('never restores crafted entries', () => {
     const items = planRestore(['text.md', '/etc/abs.txt', '..\\evil.js', 'assets/ok.png'], 'Out', 'Out');
     expect(items.map((i) => i.vaultPath)).toEqual(['Out/Out.md', 'Out/ok.png']);
+  });
+});
+
+describe('Text preview', () => {
+  const bytes = (text: string) => new TextEncoder().encode(text);
+
+  it('knows text extensions', () => {
+    expect(hasTextExtension('assets/Daten.CSV')).toBe(true);
+    expect(hasTextExtension('notiz.txt')).toBe(true);
+    expect(hasTextExtension('assets/Fotos.zip')).toBe(false);
+    expect(hasTextExtension('assets/Brief.docx')).toBe(false);
+    expect(hasTextExtension('assets/LICENSE')).toBe(false);
+  });
+
+  it('recognises text by its content', () => {
+    expect(looksLikeText(bytes('Zeile 1\r\n\tZeile 2 mit Umlauten: äöü\n'))).toBe(true);
+    expect(looksLikeText(new Uint8Array(0))).toBe(true);
+    expect(looksLikeText(new Uint8Array([0x47, 0x72, 0xfc, 0xdf, 0x65]))).toBe(true); // Latin-1
+    expect(looksLikeText(new Uint8Array([0x50, 0x4b, 3, 4, 20, 0, 0, 0]))).toBe(false); // zip header
+    expect(looksLikeText(Uint8Array.from({ length: 4096 }, (_, i) => 1 + ((i * 37) % 255)))).toBe(false);
+  });
+
+  it('shows known and text-like files, but no zip archives', async () => {
+    const zip = new JSZip();
+    zip.file('inner.txt', 'x'.repeat(1000));
+    const nested = await zip.generateAsync({ type: 'uint8array' });
+    expect(isShowableAsText('assets/Fotos.zip', nested)).toBe(false);
+    expect(isShowableAsText('assets/README', bytes('Hallo'))).toBe(true);
+    expect(isShowableAsText('assets/export.csv', bytes('a;b\n1;2\n'))).toBe(true);
+  });
+
+  it('reads the unpacked size of a loaded entry without unpacking it', async () => {
+    const zip = new JSZip();
+    zip.file('assets/gross.bin', new Uint8Array(3 * 1024 * 1024));
+    expect(declaredSize(zip.files['assets/gross.bin'])).toBeNull(); // just added
+    const loaded = await JSZip.loadAsync(await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }));
+    expect(declaredSize(loaded.files['assets/gross.bin'])).toBe(3 * 1024 * 1024);
   });
 });
 

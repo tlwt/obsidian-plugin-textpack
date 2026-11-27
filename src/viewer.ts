@@ -21,20 +21,24 @@ import { openPdf, extractPdfText, renderPdfPage } from "./pdf";
 import {
   INFO_FILE,
   SEARCH_INDEX_FILE,
+  TEXT_PREVIEW_MAX_BYTES,
   TEXTPACK_INFO_KEY,
   attachmentFolder,
   attachmentLink,
   compareSearchHits,
   convertToTextBundle,
+  declaredSize,
   decodeLinkTarget,
   escapeHtml,
   foldForSearch,
   formatBytes,
+  hasTextExtension,
   isConflictingChange,
   isMetadataFile,
   isInFolder,
   isExecutableFile,
   isSafeArchivePath,
+  isShowableAsText,
   isTextBundleCompliant,
   listFolders,
   listedFiles,
@@ -2358,21 +2362,59 @@ export class TextPackView extends EditableFileView {
         });
       }
     } else {
-      // Try to show as text
-      try {
-        const content = await zipEntry.async("string");
-        const pre = this.fileContentEl.createEl("pre", { cls: "textpack-text" });
-        pre.createEl("code", { text: content });
-      } catch {
-        this.fileContentEl.createEl("p", {
-          text: t("viewer.binary.noPreview"),
-          cls: "textpack-notice",
-        });
-      }
+      await this.renderTextOrFileCard(zipEntry, filepath);
     }
 
     // Searching: mark the words in the text and scroll to the first match
     this.applyContentHighlights(true);
+  }
+
+  /**
+   * Shows small text files as text; everything else (zip, office documents, large files …) gets a
+   * card with actions instead. Nothing is opened without a click.
+   */
+  private async renderTextOrFileCard(entry: JSZip.JSZipObject, filepath: string): Promise<void> {
+    let size = declaredSize(entry);
+    try {
+      // Large files are not even unpacked
+      if (size === null || size <= TEXT_PREVIEW_MAX_BYTES) {
+        const data = await entry.async("uint8array");
+        size = data.byteLength;
+        if (size <= TEXT_PREVIEW_MAX_BYTES && isShowableAsText(filepath, data)) {
+          const pre = this.fileContentEl.createEl("pre", { cls: "textpack-text" });
+          pre.createEl("code", { text: new TextDecoder().decode(data) });
+          return;
+        }
+      }
+    } catch (e) {
+      console.error("TextPack: reading file failed:", filepath, e);
+    }
+    this.renderFileCard(filepath, size);
+  }
+
+  private renderFileCard(filepath: string, size: number | null): void {
+    const card = this.fileContentEl.createDiv({ cls: "textpack-file-card" });
+    const tooLarge = size !== null && size > TEXT_PREVIEW_MAX_BYTES && hasTextExtension(filepath);
+    card.createEl("p", {
+      text: tooLarge
+        ? t("viewer.preview.tooLarge", { limit: formatBytes(TEXT_PREVIEW_MAX_BYTES, locale()) })
+        : t("viewer.preview.none"),
+      cls: "textpack-notice",
+    });
+    if (size !== null) card.createEl("p", { text: formatBytes(size, locale()), cls: "textpack-file-size" });
+
+    const actions = card.createDiv({ cls: "textpack-file-actions" });
+    const addAction = (label: string, icon: string, run: () => void) => {
+      const button = actions.createEl("button", { cls: "textpack-header-btn" });
+      setIcon(button.createSpan(), icon);
+      button.createSpan({ text: label });
+      button.addEventListener("click", run);
+    };
+    if (this.desktopModules()) {
+      addAction(t("viewer.menu.openDefaultApp"), "external-link", () => void this.openWithDefaultApp(filepath));
+      addAction(t("viewer.menu.exportDownloads"), "download", () => void this.exportToDownloads(filepath));
+    }
+    addAction(t("viewer.menu.copyToVault"), "copy", () => this.copyToVault(filepath));
   }
 
   private async processMarkdownContent(content: string): Promise<string> {

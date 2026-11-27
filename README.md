@@ -21,6 +21,7 @@ Old trips, finished projects or meeting notes clutter the vault, the graph and e
 - File list with folders, resizable and collapsible (remembered per device); the path of the open file is shown in the header, folders in it are clickable.
 - Markdown rendered like Obsidian's reading view (follows *Readable line length*, theme and tables), collapsible properties.
 - Images and PDFs inline; PDF text can be selected and copied.
+- Text files up to 1 MB are shown as text. Other files (zip, office documents, larger files …) show their size with buttons to open them with the default app, export them (desktop) or copy them into the vault.
 - Back/forward navigation between files inside the archive.
 - Omnisearch-like search inside the archive: all words in any order (case and accents ignored), best matches first with highlighted passages; the words are marked in the opened file, `Enter` jumps to the next match. **Search in TextPack archives** searches all archives the same way, including PDF text; archive and folder names count too, results appear while searching, `Cmd/Ctrl+Enter` opens in a new tab.
 - **Archive info**: size, file count, standard format, search index and the archive's `info.json`.
@@ -82,7 +83,7 @@ Under **Index management** you can create, delete or regenerate the index files 
 - No telemetry, no ads, no account or payment.
 - **Vault access:** TextPack reads and writes vault files only through Obsidian's API. *Search in TextPack archives* lists the vault's files to find all `.textpack` archives; archiving reads the notes and attachments you selected.
 - **Clipboard:** only written when you choose *Copy text* or copy a selection; pasting into the archive editor uses the content you paste.
-- **Files outside the vault** (desktop only, only when you choose these menu items): *Export (Downloads)* writes a copy of the file to your `Downloads` folder; *Open with default app* writes a temporary copy to the system's temp folder (`<tmp>/textpack/`) so the operating system can open it. Both use Node/Electron APIs and are hidden on mobile. Nothing else is read or written outside the vault.
+- **Files outside the vault** (desktop only, only when you choose these menu items or buttons): *Export (Downloads)* writes a copy of the file to your `Downloads` folder; *Open with default app* writes a temporary copy to the system's temp folder (`<tmp>/textpack/`) so the operating system can open it. Both use Node/Electron APIs and are hidden on mobile. Nothing else is read or written outside the vault.
 - Not supported inside archives: Dataview queries, Meta Bind fields and other plugins that read Obsidian's index of real files.
 - The interface is available in English and German (follows Obsidian's language).
 

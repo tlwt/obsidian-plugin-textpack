@@ -626,6 +626,27 @@ mark.textpack-search-mark.is-current {
   font-style: italic;
 }
 
+.textpack-file-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 15px;
+  text-align: center;
+}
+
+.textpack-file-card p {
+  margin: 0;
+}
+
+.textpack-file-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .textpack-pdf-container {
   width: 100%;
   max-height: calc(100vh - 150px);
