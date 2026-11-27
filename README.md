@@ -40,7 +40,7 @@ Old trips, finished projects or meeting notes clutter the vault, the graph and e
 ![Editing a note inside the archive](screenshots/edit-in-archive.png)
 
 ### TextBundle standard and `.textbundle` folders
-- Folder archives can be converted to the TextBundle standard (`text.md` + `assets/`) with one click; files not linked from `text.md` are listed at its end.
+- New folder archives are created in the TextBundle standard layout (`text.md` + `assets/`) by default; older ones can be converted with one click. Files not linked from `text.md` are listed at its end.
 - The file explorer tag shows green for standard archives and yellow for the others.
 - Setting **Archive format**: create `.textpack` files (zip, archive view) or `.textbundle` folders (plain notes that Obsidian, search and other plugins see directly).
 - Right-click to convert between `.textpack` and `.textbundle`.
@@ -66,11 +66,15 @@ All commands are also available in the command palette:
 | Setting | Description |
 |---|---|
 | Archive format | `.textpack` (zip) or `.textbundle` (folder) when archiving |
+| Create archives in TextBundle standard format | New folder archives get the standard layout (`text.md` + `assets/`) right away |
 | Delete original after archiving | Move the original note/folder to the trash |
 | Delete archive after restoring | Move the archive to the trash after restoring |
 | Include attachments | Pack embedded images and files |
+| Maximum index content length | Characters per file in the index file (default 50,000) |
 | Create index file | Write `.textpack.index.md` files for search plugins |
-| Archive folder | Optionally store archives in a separate folder |
+| Use archive folder, Archive folder path | Optionally store archives in a separate folder |
+
+Under **Index management** you can create, delete or regenerate the index files of all archives at once.
 
 ## Compatibility and privacy
 
@@ -92,7 +96,7 @@ archive.textpack (zip)
 └── assets/              # attachments and further notes
 ```
 
-Folder archives keep their folder structure until they are converted to the standard layout.
+With *Create archives in TextBundle standard format* turned off, folder archives keep their folder structure until they are converted to the standard layout.
 
 ## Development
 
@@ -100,12 +104,13 @@ Folder archives keep their folder structure until they are converted to the stan
 npm install
 npm test        # unit tests (Jest)
 npm run build   # type check + production build (main.js)
+npx eslint src  # Obsidian's lint rules (eslint-plugin-obsidianmd)
 npm run dev     # watch mode
 ```
 
 Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/textpack/` to test.
 
-Releases: `npm version patch|minor|major` updates `manifest.json` and `versions.json`; pushing the tag (without `v`) runs the GitHub workflow that builds and attaches `main.js`, `manifest.json` and `styles.css` to a draft release.
+Releases: `npm version patch|minor|major` updates `manifest.json` and `versions.json`. Pushing an annotated tag (without `v`) runs the GitHub workflow: it builds and tests, creates artifact attestations and attaches `main.js`, `manifest.json` and `styles.css` to a draft release. The tag message becomes the release notes.
 
 ## License
 

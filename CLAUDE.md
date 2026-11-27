@@ -54,6 +54,7 @@ shims/                 # Ersatz für JSZips Polyfills setimmediate/lie (siehe Pl
 tests/
 ├── archive.test.ts   # Tests für das Archivformat (Fixture)
 ├── utils.test.ts     # Tests für src/utils.ts
+├── bundle.test.ts    # Test für BundleConverter.standardizeTextpack (Fixture)
 ├── fixtures/
 │   └── Test.textpack # Test-Archiv mit Beispieldaten
 └── mocks/
@@ -65,7 +66,7 @@ tests/
 ### Archivieren & Wiederherstellen
 - **Ordner/Dateien archivieren**: Rechtsklick → „Archive to .textpack“ bzw. „Archive folder to .textpack“
 - **Pfadkorrektur**: Interne Links (`![[...]]`, `[[...]]`) werden beim Archivieren von Ordnern auf Archiv-interne Pfade angepasst
-- **Ordnerstruktur**: Bleibt bei Ordner-Archiven erhalten; Einzeldateien werden zu `text.md` + `assets/`
+- **Ordnerstruktur**: Ordner-Archive werden in der Voreinstellung gleich ins Standardformat gebracht (`standardizeNewArchives`), sonst bleibt ihre Struktur erhalten; Einzeldateien werden zu `text.md` + `assets/`
 - **Anhänge**: Bei Einzeldateien werden eingebettete Dateien nach `assets/` kopiert (die Originale bleiben im Tresor)
 - **Index-Dateien**: Optional `.textpack.index.md` für Obsidian-Suche und Omnisearch (siehe unten)
 - **Wiederherstellen** („Restore archive“, Befehl oder Menü):
@@ -251,7 +252,7 @@ Optionale Markdown-Datei neben dem Archiv: Frontmatter (`archive`, `archive_path
 
 ## Plugin-Prüfung (community.obsidian.md) – bei jeder Änderung beachten
 
-Die automatische Prüfung im Community-Verzeichnis scannt jeden Release (Code, Build, CSS, README, Release selbst). Fehler blockieren die Aufnahme, Warnungen und Empfehlungen drücken die Bewertung. Stand der Regeln: Prüfbericht zu 1.7.2 (27.11.2026). Kurz-Check vor jedem Release:
+Die automatische Prüfung im Community-Verzeichnis scannt jeden Release (Code, Build, CSS, README, Release selbst). Fehler blockieren die Aufnahme, Warnungen und Empfehlungen drücken die Bewertung. Stand der Regeln: Prüfberichte zu 1.7.2 bis 1.7.6 (27.11.2026); 1.7.6 zeigt nur noch die beiden Empfehlungen „Vault Enumeration“ und „Clipboard Access“ (bleiben, siehe „Offenlegen in der README“). Kurz-Check vor jedem Release:
 
 ```bash
 npm run build && npm test && npx eslint src
@@ -294,6 +295,7 @@ grep -n 'important' styles.css                                                  
 | Assets | Bilder (PNG/JPG), PDFs, Magic-Bytes |
 | Link Resolution | Relative Pfade |
 | Archive Modification | Hinzufügen, Löschen, Umbenennen, Link-Updates |
+| Bundle (`bundle.test.ts`) | Ordner-Archiv an Ort und Stelle ins Standardformat bringen, Suchindex bleibt |
 | Utils (`utils.test.ts`) | Startdatei/Sortierung, Standard-Markdown-Links, TextBundle-Umwandlung, Links beim Verschieben/Umbenennen, Ordner (verschieben, Namen, freie Namen), Anhänge (Ablage, Links, Namen), Tabellen-Links, Auffrischen, .textpack ↔ .textbundle (Pfade, Standard-Layout), Größenangaben, Wortsuche (Akzente, Wortgruppen, Rangfolge, Auszüge), Treffer-Hervorhebung ohne HTML-Injection, Link-Umschreiben, Restore-Plan, Restore-Links am Fixture, Konflikterkennung beim Speichern, Codeblock-Fencing, URI |
 
 ## Dependencies

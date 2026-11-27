@@ -8,14 +8,14 @@ Quellen: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+
   - Farbe im Dateiexplorer: `src/status.ts` setzt Klassen an den Einträgen und zieht sie per MutationObserver nach, wenn Obsidian die (virtualisierte) Liste neu zeichnet; die Farben stehen in `styles.css`
 - [x] Kein `innerHTML`/`outerHTML`/`insertAdjacentHTML` mit Inhalten; DOM über `createEl`/`createDiv`/`setText`
 - [x] Keine `console.log`-Ausgaben, nur Fehler
-- [x] Einstellungen ohne Top-Level-Überschrift, Abschnitte über `setHeading()`, Sentence case
+- [x] Einstellungen ohne Top-Level-Überschrift, Sentence case; deklarativ über `getSettingDefinitions()` (ab Obsidian 1.13), `display()` als Rückfall für ältere Versionen
 - [x] Oberfläche Englisch, Deutsch automatisch bei deutscher Obsidian-Sprache (`src/i18n/`)
 - [x] Node/Electron nur hinter `Platform.isDesktopApp` (Exportieren, Mit Standard-App öffnen); läuft auf Mobil
 - [x] Keine Standard-Tastenkürzel für Befehle
 - [x] `manifest.json`: id `textpack` (frei, ohne „obsidian“), Name `TextPack` (frei), Beschreibung, `minAppVersion` 1.8.7 (wegen `getLanguage`), `isDesktopOnly: false`
 - [x] `versions.json`, `version-bump.mjs`, `.npmrc` (Tags ohne „v“)
 - [x] `LICENSE` (MIT), `README.md` (Englisch)
-- [x] GitHub-Workflow `.github/workflows/release.yml`: baut bei jedem Tag und legt einen Release-Entwurf mit `main.js`, `manifest.json`, `styles.css` an
+- [x] GitHub-Workflow `.github/workflows/release.yml`: baut bei jedem Tag und testet, erzeugt Attestations und legt einen Release-Entwurf mit `main.js`, `manifest.json`, `styles.css` an
 - [x] `package-lock.json` wird mit eingecheckt (für `npm ci` im Workflow)
 
 ## Bewusst so gelassen (bei Rückfragen begründen)
@@ -34,7 +34,11 @@ Quellen: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+
 - [x] README: Hinweis auf Dateien außerhalb des Tresors (Export, Standard-App), keine Telemetrie/Werbung, Fremdcode (Developer policies)
 - [x] Tag `1.7.2` gepusht → Workflow hat den Release-Entwurf mit `main.js`, `manifest.json`, `styles.css` angelegt
 
-- [x] Release 1.7.2 veröffentlicht; Hinweise der automatischen Prüfung in 1.7.3 bearbeitet (kein `<script>`/`new Function` mehr im Build, CSS ohne `!important`, README zu Tresor-Zugriff und Zwischenablage, Attestations und Release-Notizen im Workflow)
+- [x] Release 1.7.2 veröffentlicht; Hinweise der automatischen Prüfung in 1.7.3 bearbeitet (kein `<script>`/`new Function` mehr im Build, CSS ohne `!important`, README zu Tresor-Zugriff und Zwischenablage, Befehls-ID `restore-archive`, Attestations und Release-Notizen im Workflow)
+- [x] 1.7.4: deklarative Einstellungen für Obsidian 1.13+ (`getSettingDefinitions`), `display()` nur noch als Rückfall
+- [x] 1.7.5: `refreshDomState()` hinter `requireApiVersion("1.13.0")` (Fehler „APIs newer than minAppVersion“)
+- [x] 1.7.6: PDF-Textebene ohne „marked content“, `styles.css` ohne `display: contents`
+- [x] Auf community.obsidian.md angemeldet und Plugin eingereicht; Prüfung zu 1.7.6 zeigt nur noch die beiden Empfehlungen unten
 
 ## Releases
 
@@ -46,7 +50,5 @@ Quellen: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+
 
 ## Noch zu tun (Till)
 
-1. Release-Entwurf 1.7.2 auf GitHub prüfen und veröffentlichen („Publish release“)
-2. Auf [community.obsidian.md](https://community.obsidian.md) anmelden, GitHub-Konto verknüpfen, „Add your plugin“ → Repo `tlwt/obsidian-plugin-textpack`
-3. Hinweise der automatischen Prüfung abarbeiten, neue Version veröffentlichen (Version hochzählen, Tag ohne „v“ pushen)
-4. Für eine gute Bewertung vermutlich wichtig (nicht offiziell belegt): Issues zeitnah beantworten, regelmäßige Updates, README aktuell halten
+1. Aufnahme ins Verzeichnis abwarten; kommen neue Hinweise der Prüfung, abarbeiten und neue Version veröffentlichen (siehe „Releases“)
+2. Für eine gute Bewertung vermutlich wichtig (nicht offiziell belegt): Issues zeitnah beantworten, regelmäßige Updates, README aktuell halten
