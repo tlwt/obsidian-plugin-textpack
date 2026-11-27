@@ -48,6 +48,8 @@ src/
 ├── settings.ts       # Plugin-Einstellungen
 └── types.ts          # TypeScript Interfaces
 
+screenshots/           # Bilder für die README (Demo-Tresor)
+
 tests/
 ├── archive.test.ts   # Tests für das Archivformat (Fixture)
 ├── utils.test.ts     # Tests für src/utils.ts

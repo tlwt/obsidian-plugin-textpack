@@ -27,11 +27,16 @@ Quellen: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+
 - `vault.adapter.stat` – echte mtime auf der Platte für den Sync-Konfliktschutz (die `TFile.stat` kann veraltet sein)
 - `vault.modify`/`modifyBinary` – Archive werden als Ganzes neu geschrieben (Binärdatei, `Vault.process` passt nicht)
 
+## Erledigt
+
+- [x] Screenshots unter `screenshots/` (aus dem Demo-Tresor mit erfundener Lissabon-Reise), in der README verlinkt
+- [x] GitHub-Repo `tlwt/obsidian-plugin-textpack` (öffentlich), ein Commit ohne alten Verlauf
+- [x] README: Hinweis auf Dateien außerhalb des Tresors (Export, Standard-App), keine Telemetrie/Werbung, Fremdcode (Developer policies)
+- [x] Tag `1.7.2` gepusht → Workflow hat den Release-Entwurf mit `main.js`, `manifest.json`, `styles.css` angelegt
+
 ## Noch zu tun (Till)
 
-1. **Screenshots** für die README aufnehmen (Archiv-Ansicht, Bearbeiten, Suche, Dateiexplorer-Farben) und unter `docs/` ablegen, in der README verlinken
-2. **GitHub-Repo** anlegen (z. B. `tlwt/textpack`, öffentlich) und pushen
-3. Version festlegen (`npm version minor` o. ä.), Tag pushen → Workflow erzeugt den Release-Entwurf → prüfen und veröffentlichen
-4. Auf [community.obsidian.md](https://community.obsidian.md) anmelden, GitHub-Konto verknüpfen, „Add your plugin“
-5. Hinweise der automatischen Prüfung abarbeiten, neue Version veröffentlichen
-6. Für eine gute Bewertung vermutlich wichtig (nicht offiziell belegt): Issues zeitnah beantworten, regelmäßige Updates, README aktuell halten
+1. Release-Entwurf 1.7.2 auf GitHub prüfen und veröffentlichen („Publish release“)
+2. Auf [community.obsidian.md](https://community.obsidian.md) anmelden, GitHub-Konto verknüpfen, „Add your plugin“ → Repo `tlwt/obsidian-plugin-textpack`
+3. Hinweise der automatischen Prüfung abarbeiten, neue Version veröffentlichen (Version hochzählen, Tag ohne „v“ pushen)
+4. Für eine gute Bewertung vermutlich wichtig (nicht offiziell belegt): Issues zeitnah beantworten, regelmäßige Updates, README aktuell halten

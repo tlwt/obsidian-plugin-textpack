@@ -4,6 +4,8 @@ Pack notes and folders into searchable `.textpack` archives and keep working wit
 
 A `.textpack` is a zip file in the open [TextBundle](https://textbundle.org) format, so archives stay readable by other apps (Bear, iA Writer, Ulysses, …). You can also convert archives to plain `.textbundle` folders and back.
 
+![Archive view: file list, properties and rendered note inside a .textpack](screenshots/archive-view.png)
+
 ## Why
 
 Old trips, finished projects or meeting notes clutter the vault, the graph and every search — but you don't want to delete them. TextPack turns a note or a whole folder into one file. Its content is no longer indexed by Obsidian, yet you can still open, search and edit it at any time.
@@ -23,6 +25,10 @@ Old trips, finished projects or meeting notes clutter the vault, the graph and e
 - Omnisearch-like search inside the archive: all words in any order (case and accents ignored), best matches first with highlighted passages; the words are marked in the opened file, `Enter` jumps to the next match. **Search in TextPack archives** searches all archives the same way, including PDF text; archive and folder names count too, results appear while searching, `Cmd/Ctrl+Enter` opens in a new tab.
 - **Archive info**: size, file count, standard format, search index and the archive's `info.json`.
 
+![Search inside an archive with highlighted matches](screenshots/search-in-archive.png)
+
+![Search in all TextPack archives](screenshots/search-all-archives.png)
+
 ### Edit and organize
 - Edit Markdown files inside the archive (syntax highlighting, autosave, `Cmd/Ctrl+S`, cancel restores the previous state).
 - Drop or paste attachments into the editor; they are stored in the archive and linked.
@@ -31,11 +37,15 @@ Old trips, finished projects or meeting notes clutter the vault, the graph and e
 - Copy a file into the vault, copy its text, export it or open it with the default app (desktop).
 - Safe with sync: before saving, TextPack checks whether the archive changed on another device and only asks if the same file was edited there.
 
+![Editing a note inside the archive](screenshots/edit-in-archive.png)
+
 ### TextBundle standard and `.textbundle` folders
 - Folder archives can be converted to the TextBundle standard (`text.md` + `assets/`) with one click; files not linked from `text.md` are listed at its end.
 - The file explorer tag shows green for standard archives and yellow for the others.
 - Setting **Archive format**: create `.textpack` files (zip, archive view) or `.textbundle` folders (plain notes that Obsidian, search and other plugins see directly).
 - Right-click to convert between `.textpack` and `.textbundle`.
+
+![Right-click menu of an archive: restore or convert to .textbundle](screenshots/archive-context-menu.png)
 
 ### Search plugins (optional)
 Obsidian and Omnisearch can't look into zip files. With **Create index file** enabled, TextPack writes a `<name>.textpack.index.md` next to each archive with the archived text in code blocks (found by search, ignored by links, tags, tasks and Dataview) and links that open each file directly in the archive view.
@@ -46,6 +56,10 @@ Obsidian and Omnisearch can't look into zip files. With **Create index file** en
 2. Click the `.textpack` file to open the archive view.
 3. Use the file list, the header path and the right-click menus to work with the content.
 4. Right-click the archive → **Restore archive** to unpack it again.
+
+All commands are also available in the command palette:
+
+![TextPack commands in the command palette](screenshots/commands.png)
 
 ## Settings
 
@@ -61,7 +75,8 @@ Obsidian and Omnisearch can't look into zip files. With **Create index file** en
 ## Compatibility and privacy
 
 - Desktop and mobile (iOS, Android). Uses Obsidian's built-in PDF.js — no downloads, no network access.
-- Desktop-only extras (export to Downloads, open with default app) use Node/Electron APIs and are hidden on mobile.
+- No telemetry, no ads, no account or payment.
+- **Files outside the vault** (desktop only, only when you choose these menu items): *Export (Downloads)* writes a copy of the file to your `Downloads` folder; *Open with default app* writes a temporary copy to the system's temp folder (`<tmp>/textpack/`) so the operating system can open it. Both use Node/Electron APIs and are hidden on mobile. Nothing else is read or written outside the vault.
 - Not supported inside archives: Dataview queries, Meta Bind fields and other plugins that read Obsidian's index of real files.
 - The interface is available in English and German (follows Obsidian's language).
 
@@ -93,3 +108,5 @@ Releases: `npm version patch|minor|major` updates `manifest.json` and `versions.
 ## License
 
 [MIT](LICENSE)
+
+Bundled third-party code: [JSZip](https://github.com/Stuk/jszip) (MIT) and [@lezer/markdown](https://github.com/lezer-parser/markdown) (MIT).
