@@ -40,7 +40,7 @@ Quellen: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+
 - [x] 1.7.6: PDF-Textebene ohne „marked content“, `styles.css` ohne `display: contents`
 - [x] Auf community.obsidian.md angemeldet und Plugin eingereicht; Prüfung zu 1.7.6 zeigt nur noch die beiden Empfehlungen unten
 - [x] 1.7.7: Binärdateien und große Dateien werden nicht mehr als Text angezeigt (Klick auf eine Zip fror Obsidian ein), stattdessen Infokarte mit Knöpfen; nicht einzeln veröffentlicht
-- [x] 1.7.8: „Index-Datei erstellen“ standardmäßig aus; noch nicht veröffentlicht (Notizen unten)
+- [x] 1.7.8: „Index-Datei erstellen“ standardmäßig aus; veröffentlicht am 27.11.2026
 
 ## Releases
 
@@ -50,18 +50,7 @@ Quellen: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+
 - Kein `display: contents` in `styles.css`: die PDF-Textebene kommt ohne Hüllen-Elemente aus
 - Bleibende Empfehlungen der Prüfung (keine Fehler, in der README begründet): „Vault Enumeration“ (Suche über alle Archive braucht die Liste der `.textpack`-Dateien) und „Clipboard Access“ („Text kopieren“, Einfügen im Editor)
 
-## Release-Notizen für das nächste Release (Tag `1.7.8`)
-
-```
-TextPack 1.7.8
-
-- Fixed: clicking a zip, office document, video or another binary file in an archive froze Obsidian
-- Files are shown as text only if they are text and at most 1 MB; other files show their size with buttons to open them with the default app or export them (desktop) and to copy them into the vault
-- "Create index file" is now off by default. Saved settings keep their value; if you never changed a TextPack setting and want index files, switch it on in the TextPack settings (existing index files are still updated)
-```
-
 ## Noch zu tun (Till)
 
-0. 1.7.8 veröffentlichen: Branch `review` nach `main` übernehmen, Tag `1.7.8` mit den Notizen oben pushen, Release-Entwurf veröffentlichen (Obsidian liest die Version aus `manifest.json` auf `main` und lädt das Release mit genau diesem Tag)
 1. Aufnahme ins Verzeichnis abwarten; kommen neue Hinweise der Prüfung, abarbeiten und neue Version veröffentlichen (siehe „Releases“)
 2. Für eine gute Bewertung vermutlich wichtig (nicht offiziell belegt): Issues zeitnah beantworten, regelmäßige Updates, README aktuell halten
