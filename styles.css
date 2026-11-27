@@ -694,18 +694,14 @@ mark.textpack-search-mark.is-current {
   transform-origin: 0% 0%;
 }
 
-.textpack-pdf-layered .textLayer > :not(.markedContent),
-.textpack-pdf-layered .textLayer .markedContent span:not(.markedContent) {
+/* Text spans of the page; the text layer is built without marked-content wrappers (pdf.ts) */
+.textpack-pdf-layered .textLayer > :not(.endOfContent) {
   z-index: 1;
   --font-height: 0;
   font-size: calc(var(--text-scale-factor) * var(--font-height));
   --scale-x: 1;
   --rotate: 0deg;
   transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
-}
-
-.textpack-pdf-layered .textLayer .markedContent {
-  display: contents;
 }
 
 .textpack-pdf-layered .textLayer .endOfContent {

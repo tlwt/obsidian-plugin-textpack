@@ -242,7 +242,7 @@ Optionale Markdown-Datei neben dem Archiv: Frontmatter (`archive`, `archive_path
 - **Textauswahl**: Obsidian sperrt `user-select` außerhalb seiner eigenen Views; `.textpack-content` gibt sie frei.
 - **Vor/Zurück**: `innerPath` im View-State; nur Navigationen über `navigateTo` setzen `result.history = true` (`pendingNavigation`), Zurück/Vorwärts zeigen nur an. `showFileContent` läuft über eine Warteschlange (`showQueue`), `startEditing` wartet darauf.
 - **Drag & Drop**: Dateien/Ordner innerhalb der Dateileiste über `draggedPath`; aus dem Finder über `dataTransfer.files`, aus Obsidians Dateiexplorer über das interne `app.dragManager.draggable` (nicht öffentlich, abgesichert).
-- **PDF.js-Version**: Obsidian liefert PDF.js 5.3.x. Die Textebene (`TextLayer`) braucht CSS-Variablen (`--total-scale-factor`, `--text-scale-factor`, `--font-height` …), die Obsidians eigenes CSS nicht setzt – daher eigene Regeln unter `.textpack-pdf-layered`.
+- **PDF.js-Version**: Obsidian liefert PDF.js 5.3.x. Die Textebene (`TextLayer`, ohne marked content) braucht CSS-Variablen (`--total-scale-factor`, `--text-scale-factor`, `--font-height` …), die Obsidians eigenes CSS nicht setzt – daher eigene Regeln unter `.textpack-pdf-layered`.
 - **Dateiexplorer-Farben**: Klassen an den Einträgen des Dateiexplorers; ein MutationObserver je Explorer-Tab setzt sie neu, wenn Obsidian die (virtualisierte) Liste neu zeichnet.
 - **Papierkorb**: immer `app.fileManager.trashFile()` (folgt Obsidians Einstellung), nicht `vault.trash`.
 - **Typen**: kein `any`; PDF.js über eigene kleine Interfaces in `pdf.ts`, Node/Electron über `DesktopModules` in `viewer.ts`.
@@ -274,7 +274,7 @@ grep -n 'important' styles.css                                                  
 **CSS (`styles.css`)**
 - Kein `!important` – stattdessen Spezifität erhöhen (z. B. Klasse doppelt: `body.textpack-resizing.textpack-resizing`) oder CSS-Variablen.
 - Kurzschreibweisen statt Einzel-Eigenschaften mit eingeschränkter Unterstützung (`text-decoration: underline` statt `text-decoration-line`/`-style`).
-- `display: contents` steht nur in der PDF-Textebene (`.textLayer .markedContent`), so macht es PDF.js selbst; bleibt als bekannte Warnung.
+- Kein `display: contents` (meldet die Prüfung als nur teilweise unterstützt). Die PDF-Textebene wird ohne „marked content“ gebaut (`streamTextContent({ includeMarkedContent: false })` in `pdf.ts`), alle Text-Spans liegen direkt in `.textLayer` – es gibt keine Hüllen-Elemente, die man so ausblenden müsste.
 
 **Releases**
 - Tag = Version aus `manifest.json`, ohne „v“; sonst „No release matches your manifest version“. Der Release muss veröffentlicht sein (kein Entwurf).

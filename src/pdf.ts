@@ -21,7 +21,7 @@ export interface PdfPage {
     viewport: PdfViewport;
     transform?: number[];
   }): { promise: Promise<void> };
-  streamTextContent(): unknown;
+  streamTextContent(params?: { includeMarkedContent?: boolean }): unknown;
   getTextContent(): Promise<PdfTextContent>;
 }
 
@@ -123,12 +123,14 @@ export async function renderPdfPage(page: PdfPage, container: HTMLElement, targe
   }).promise;
 
   const textLayerEl = container.createDiv({ cls: "textLayer" });
+  // Without marked content: all text spans are direct children of the text layer, so no
+  // wrapper elements need `display: contents` (flagged by the plugin review)
   try {
     if (pdfjs.TextLayer) {
-      const textLayer = new pdfjs.TextLayer({ textContentSource: page.streamTextContent(), container: textLayerEl, viewport });
+      const textLayer = new pdfjs.TextLayer({ textContentSource: page.streamTextContent({ includeMarkedContent: false }), container: textLayerEl, viewport });
       await textLayer.render();
     } else if (pdfjs.renderTextLayer) {
-      await pdfjs.renderTextLayer({ textContentSource: page.streamTextContent(), container: textLayerEl, viewport, textDivs: [] }).promise;
+      await pdfjs.renderTextLayer({ textContentSource: page.streamTextContent({ includeMarkedContent: false }), container: textLayerEl, viewport, textDivs: [] }).promise;
     }
   } catch (e) {
     console.warn("TextPack: PDF text layer failed:", e);

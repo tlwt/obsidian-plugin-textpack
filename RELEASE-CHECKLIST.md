@@ -41,7 +41,8 @@ Quellen: [Submit your plugin](https://docs.obsidian.md/Plugins/Releasing/Submit+
 - Version in `manifest.json`, `package.json`, `versions.json` hochzählen, committen
 - Annotierten Tag mit den Release-Notizen als Nachricht anlegen: `git tag -a 1.7.3 -m "…"` (ohne „v“), Tag pushen
 - Workflow baut, testet, erzeugt Attestations und einen Release-Entwurf mit der Tag-Nachricht als Beschreibung → prüfen und veröffentlichen
-- `display: contents` in `styles.css` (PDF-Textebene) bleibt: so macht es auch PDF.js selbst; die Prüfung meldet es nur als Warnung
+- Kein `display: contents` in `styles.css`: die PDF-Textebene kommt ohne Hüllen-Elemente aus
+- Bleibende Empfehlungen der Prüfung (keine Fehler, in der README begründet): „Vault Enumeration“ (Suche über alle Archive braucht die Liste der `.textpack`-Dateien) und „Clipboard Access“ („Text kopieren“, Einfügen im Editor)
 
 ## Noch zu tun (Till)
 
