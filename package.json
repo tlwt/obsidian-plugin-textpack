@@ -1,6 +1,6 @@
 {
   "name": "textpack",
-  "version": "1.7.5",
+  "version": "1.7.6",
   "description": "Pack notes and folders into searchable .textpack archives (TextBundle format) and read, search, edit and manage them in their own view. Convert to and from .textbundle folders.",
   "main": "main.js",
   "scripts": {
