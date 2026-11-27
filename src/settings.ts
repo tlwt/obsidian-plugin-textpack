@@ -112,8 +112,9 @@ export class TextPackSettingTab extends PluginSettingTab {
         return;
     }
     await this.plugin.saveSettings();
-    // The archive folder settings depend on the two index toggles
-    this.refreshDomState();
+    // The archive folder settings depend on the two index toggles. setControlValue is only
+    // called by Obsidian 1.13+, the guard keeps the API check (minAppVersion 1.8.7) satisfied
+    if (requireApiVersion("1.13.0")) this.refreshDomState();
   }
 
   private toggle(key: SettingKey, name: Parameters<typeof t>[0], desc: Parameters<typeof t>[0]) {
